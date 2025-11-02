@@ -1,0 +1,44 @@
+###################20181027 base20181026baofu###############
+1	add	support language change immeditely
+2	add	key "F1" "F2" "F3" "F4" function can send message to MPU
+3	del	show MENU title no more.
+4	modify	some file added
+		a. ./config/lan.xml          //database for all language support
+		b. ./config/Lan/language.ind //current used language
+		c. ./config/Lan/*.qm         //translate files
+
+###################20181030 base20181027#####################
+1	add	suppor language database change
+2	modify	show styles as ZhuWenbin designed
+###################20181101 base20181030#####################
+1	add	mimic function supported
+2 	fix	change Keys and Touchpan
+###################20181106 base20181101#####################
+1	add	mimic choose wigets finished,support save file on ini
+2 	add	leds protecol changed
+3	del	hiden some refresh button
+4	fix	reports dialog ,detail report can not edit any more
+###################20181106_2 base20181106#####################
+1 	add	mimic auto show in 1min. F2 show
+2	add 	test leds in leds.cpp
+3	add 	add some Delegate
+###################20181114 base20181106_2#####################
+1       finish  info ,password finded
+2       finish  time set finished
+3       finish  mimic finisheed;
+###################20181115 base20181114#####################
+1	fix	about dialog breaked if MPU is not support
+2	fix	input password break the software
+3	del	language dialog 's pbtn
+###################20181122 base20181115#####################
+1 	change 	Tests/Restart/Restore by Dynamic code
+2	change	mimic	add local/remote by protocal
+3	change	mimic 	some switchs type can not be selected
+4	add	receive OK coms ofter netconfig
+5	fix	Report/alarm	some translate can not be show well
+###################20181130 base20181122#####################
+1 	fix	settings	save break
+2	add 	limit input on qwidgetview
+3	change  restore dialog
+############################################################
+#############################################################

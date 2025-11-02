@@ -1,0 +1,1272 @@
+#include "mainwirieframwidget.h"
+#include "xml/xml.h"
+mainwirieframwidget::mainwirieframwidget(QWidget *parent) :
+    QWidget(parent)
+{
+
+    bShowMimic = true;
+    QPalette pa;
+
+
+    //设置字号
+    QFont ft;
+
+    //设置所有按钮的字体
+    ft.setPointSize(NORMAL_TEXT_FT_SIZE);
+    pa.setColor(QPalette::WindowText,NORMAL_TEXT_COLOR);
+
+    setContentsMargins(0,0,0,0);
+    setAutoFillBackground(true);
+    //setStyleSheet("background-color:black;");
+
+    QVBoxLayout *mainVLayout = new QVBoxLayout(this);
+    mainVLayout->setContentsMargins(0,0,0,0);
+    setLayout(mainVLayout);
+
+    frame = new QFrame(this);
+
+    mainVLayout->addWidget(frame);
+    mainVLayout->addStretch();
+    frame->resize(480,600);
+
+
+    fScaleX = 1;
+    fScaleY = 1;
+
+
+    //testVlayout = new QVBoxLayout(frame);
+    //frame->setLayout(testVlayout);
+
+    //QPushButton *pBtnSwitch  = new QPushButton(this);
+
+    pBtnLocal  = new  QPushButton(this);
+    pBtnRemote = new  QPushButton(this);
+    pBtnLocal_Remote = new  QPushButton(this);
+//#if LANNOW
+//    pBtnLocal_Remote->setText(tr("Local/\nRemote"));
+//#else
+//    pBtnLocal_Remote->setText(tr("本地/\n远方"));
+//#endif
+    pBtnLocal->setText(tr("Local"));
+    pBtnRemote->setText(tr("Remote"));
+
+
+    pLightLocal = new QLabel(this);
+    pLightRemote = new QLabel(this);
+    pLightLocalText = new QLabel(this);
+    pLightRemoteText = new QLabel(this);
+
+    pInfo = new QLabel(this);
+    pCurrentLocalRemote = new QLabel(this);
+    pActiveGrout = new QLabel(this);
+    pTemputerl  = new QLabel(this);
+
+    for(int i = 0 ; i < 10 ;i ++)
+    {
+        pBtnSwitch[i] = new QPushButton(frame);
+        pLabelAI[i] = new QLabel(frame);
+        pBtnSwitch[i]->setVisible(false);
+        pLabelAI[i]->setVisible(false);
+
+        pBtnSwitch[i]->setFont(ft);
+        pBtnSwitch[i]->setPalette(pa);
+        pLabelAI[i]->setFont(ft);
+        pLabelAI[i]->setPalette(pa);
+
+    }
+
+    pInfo->setGeometry(20,10,200,30);
+
+    pCurrentLocalRemote->setGeometry(280,5,200,30);
+    pLightLocal->setGeometry(362,35,16,16);
+    pLightLocalText->setGeometry(345,15,64,20);
+    pLightRemote->setGeometry(426,35,16,16);
+    pLightRemoteText->setGeometry(409,15,64,20);
+    pBtnLocal_Remote->setGeometry(370,55,64,64);
+
+    pBtnRemote->setGeometry(370,60,90,30);
+    pBtnLocal->setGeometry(370,110,90,30);
+
+    pBtnLocal->setVisible(false);
+    pBtnRemote->setVisible(false);
+    pBtnLocal_Remote->setVisible(bVisableLocalRemoteSwitch);
+    pCurrentLocalRemote->setVisible(false);
+
+//    pLightLocal->setHidden(true);
+//    pLightLocalText->setHidden(true);
+//    pLightRemote->setHidden(true);
+//    pLightRemoteText->setHidden(true);
+    pInfo->setVisible(true);
+
+    pActiveGrout->setGeometry(20,550,220,30);
+    pTemputerl->setGeometry(260,550,220,30);
+
+    pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteL);
+    pBtnLocal_Remote->setIconSize(QSize(64,64));
+    pBtnLocal_Remote->setAutoFillBackground(false);
+    pBtnLocal_Remote->setFlat(true);//就是这句能够实现按钮透明，用png图片时很有用
+    //pBtnLocal_Remote->setStyleSheet("background-color: rgb(128, 128, 255);border:none");
+
+    QPalette pal_led(this->palette());
+    pal_led.setBrush(QPalette::Background,QBrush(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteGreen));
+    pLightLocal->setAutoFillBackground(true);
+    pLightLocal->setPalette(pal_led);
+
+    pal_led.setBrush(QPalette::Background,QBrush(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteGray));
+    pLightRemote->setAutoFillBackground(true);
+    pLightRemote->setPalette(pal_led);
+
+
+#if LANNOW
+    //pCurrentLocalRemote->setText(tr("Control rights:")+ tr("Local"));
+    pCurrentLocalRemote->setText( tr("Local"));
+    if(bHaveGetaActiveArea)
+        pActiveGrout->setText(tr("Activate group :")+QString::number(wActiveArea));
+    pTemputerl->setText(tr(""));
+#else
+    pCurrentLocalRemote->setText(tr("控制:")+ tr("本地"));
+    if(bHaveGetaActiveArea)
+        pActiveGrout->setText(tr("当前定值组 :")+QString::number(wActiveArea));
+    pTemputerl->setText(tr("温度 : 38°C"));
+#endif
+    pCurrentLocalRemote->setAlignment(Qt::AlignCenter);
+
+//    if(bHaveGetaActiveArea)
+//        pActiveGrout->setText(tr("Activate group :")+QString::number(wActiveArea));
+//    pTemputerl->setText(tr("Temperature : 38°C"));
+
+    pLightLocalText->setText(tr("Local"));
+    pLightRemoteText->setText(tr("Remote"));
+    pLightLocalText->setAlignment(Qt::AlignCenter);
+    pLightRemoteText->setAlignment(Qt::AlignCenter);
+    pInfo->setFont(ft);
+    pInfo->setPalette(pa);
+
+    pCurrentLocalRemote->setFont(ft);
+    pCurrentLocalRemote->setPalette(pa);
+
+
+    pLightLocalText->setFont(ft);
+    pLightLocalText->setPalette(pa);
+    pLightRemoteText->setFont(ft);
+    pLightRemoteText->setPalette(pa);
+
+    pActiveGrout->setFont(ft);
+    pActiveGrout->setPalette(pa);
+
+    pTemputerl->setFont(ft);
+    pTemputerl->setPalette(pa);
+
+    pLightRemote->setVisible(bVisableLocalRemoteLed);
+
+
+
+    mainWireData = new KeyviaMainWireFrameDataClass();
+    sMimicName = "";
+
+    bLoadXmlFileSuccess = false;
+
+
+    wDICount = moduleobject->KF130_BIList.length();
+
+
+    //初始化数据
+
+    T130_RM_Disp rmDisp;
+    QList<T130_RM_Disp> *list = &(moduleobject->KF130_RMList);
+    QListIterator<T130_RM_Disp> i(*list);
+
+    int count = 0;
+    while(i.hasNext())
+    {
+        rmDisp = i.next();
+
+        if (0x02 != (rmDisp.dwCtrlWord & 0x06))
+        {
+            break;
+        }
+
+        count++;
+    }
+
+    wMeasurementCount = count;
+    ailist = NULL;
+    switchlist = NULL;
+
+    iSwitchLocalRemoteState = 0;
+
+
+    connect(this->pBtnLocal_Remote,SIGNAL(clicked(bool)),this,SLOT(OnPbtnSwitchLocalRemoteClicked()));
+    pTimer = new QTimer(this);
+    connect(pTimer, SIGNAL(timeout()), this, SLOT(timeDone()));
+    pTimer->stop();
+
+    pTimer_Device = new QTimer(this);
+    connect(pTimer_Device, SIGNAL(timeout()), this, SLOT(timeDone_Device()));
+    pTimer_Device->stop();
+    //    //frame->setFixedSize(100,100);
+    //    //frame->setAutoFillBackground(true);
+
+    //    QString currentdir = QDir::currentPath();
+    //    QString stylesheet = "QFrame{border-image:url("+currentdir+
+    //            (QString)MAINWIRING_RELATIVE_PICTURE +")}";
+    //    frame->setStyleSheet(stylesheet);
+    //setStyleSheet("QFrame#myframe{border-image:url(E:/kf_QT_workspace/kf2310hmiV1.1/HMI/build-newtest-qt5_5-Debug/config/Mainwire/mainwire.bmp)}");
+    //setStyleSheet("QWidget{border-image:url(E:/kf_QT_workspace/kf2310hmiV1.1/HMI/build-newtest-qt5_5-Debug/config/Mainwire/mainwire.bmp)}");
+
+    //frame->show();
+}
+mainwirieframwidget::~mainwirieframwidget()
+{
+    bShowMimic = false;
+}
+bool mainwirieframwidget::readxmlcfg(KeyviaMainWireFrameDataClass *pdataclass,QString *cfgname)
+{
+    xml *myxml = new xml();
+
+    if(false == myxml->readWidgetCfg(*cfgname,MAINWIREFRAMETTYPE,(PTR)pdataclass))
+    {
+        delete myxml;
+        qWarning() << "load config File:" + *cfgname + " fail.Use default cfg.";
+        bLoadXmlFileSuccess = false;
+        return false;
+    }
+    bLoadXmlFileSuccess = true;
+    delete myxml;
+    return true;
+}
+void mainwirieframwidget::showScreen(KeyviaMainWireFrameDataClass *pdataclass)
+{
+    QString bmpfile ;
+    bmpfile = QDir::currentPath()+(QString)CONFIG_MIMIC_PATH +sMimicName+"/"+pdataclass->sBmpFile;
+    qDebug() << bmpfile;
+    loadMainBmp(&bmpfile); //载入图片
+    loadSwitchs(&(pdataclass->switchdatalist)); //载入开关
+    loadAis(&(pdataclass->aidatalist));         //载入ai
+
+    ailist = &(pdataclass->aidatalist);
+    switchlist = &(pdataclass->switchdatalist);
+
+    refreshLocalRemote();
+    timeDone();
+    timeDone_Device();
+    pTimer->start(1000);
+    pTimer_Device->start(60000);
+
+}
+void mainwirieframwidget::loadMainBmp(QString *bmpPath)
+{
+    ////    //way1
+    //    QString stylesheet = "QFrame{border-image:url("+*bmpPath +")}";
+    //    frame->setStyleSheet(stylesheet);
+
+
+    ////    QPixmap pixmap(*bmpPath);
+    ////    QPalette   palette;
+    ////    //palette.setBrush(frame->backgroundRole(),QBrush(pixmap));
+    ////    palette.setBrush(QPalette::Background,QBrush(pixmap));
+    ////    frame->setPalette(palette);
+    ////    frame->setMask(pixmap.mask());  //可以将图片中透明部分显示为透明的
+
+    ////    frame->setAutoFillBackground(true);
+    ////    frame->show();
+
+    //    QPixmap pixmap(*bmpPath);
+
+
+    //    float fixedwidth;
+    //    float fixedheight;
+
+    //    ibmpW = pixmap.width();
+    //    ibmpH = pixmap.height();
+    ////    pixmap.scaled(480,600).scaled(ibmpW, ibmpH, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+
+    //    fScaleX = ((float)frame->width())/pixmap.width();
+    //    fScaleY = ((float)frame->height())/pixmap.height();
+
+    //    QPalette   palette;
+    //    //palette.setBrush(frame->backgroundRole(),QBrush(pixmap));
+    //    palette.setBrush(QPalette::Background,QBrush(pixmap));
+
+    //    frame->setPalette(palette);
+    //    frame->setMask(pixmap.mask());  //可以将图片中透明部分显示为透明的
+
+    //    frame->setAutoFillBackground(true);
+    //    frame->show();
+
+    qDebug() << "<<<<<<<<<<<<<<<"<< *bmpPath;
+    qDebug() << "ibmpW" << QString::number(ibmpW);
+    qDebug() << "ibmpH" << QString::number(ibmpH);
+    qDebug() << "frame->width()" << QString::number(frame->width());
+    qDebug() << "frame->height()" << QString::number(frame->height());
+    QPixmap PixmapBackGroudMimic;
+    QImage  ImageBackGround;
+    //QString backgroundPng = QDir::currentPath() + PNG_RELATIVE_PATH +QString("BackGround.png");
+    //QPixmap PixmapBackGround;
+    if(ImageBackGround.load(*bmpPath))
+    {
+        float fixedwidth;
+        float fixedheight;
+        //以横向x满屏缩放，若y有超出范围，则对y满屏缩放。
+        if(frame->height() >= (float)frame->width()*ImageBackGround.height()/ImageBackGround.width())
+        {
+            fixedwidth = frame->width();
+            fixedheight = (float)frame->width()*ImageBackGround.height()/ImageBackGround.width();
+        }
+        else
+        {
+            fixedheight = frame->height();
+            fixedwidth = (float)frame->height()*ImageBackGround.width()/ImageBackGround.height();
+        }
+        frame->setFixedSize(fixedwidth,fixedheight);
+
+        fScaleX = fixedwidth/ImageBackGround.width();
+        fScaleY = fixedheight/ImageBackGround.height();
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        PixmapBackGroudMimic=QPixmap::fromImage(ImageBackGround.rgbSwapped().scaled(ImageBackGround.width(),ImageBackGround.height()).scaled(fixedwidth,fixedheight,Qt::KeepAspectRatio,Qt::SmoothTransformation));
+#else
+        PixmapBackGroudMimic.fromImage(ImageBackGround);
+#endif
+
+    }
+
+    QPalette pal_back(this->palette());
+    pal_back.setColor(QPalette::Background,QColor(SCREEN_BACK_COLOR_R,SCREEN_BACK_COLOR_G,SCREEN_BACK_COLOR_B));
+
+    //    qDebug() << backgroundPng;
+    //    QString tmpstr = QString("background-image:url("+backgroundPng +")") ;
+    //    this->ui->workSpacewidget->setAutoFillBackground(true);
+    //    this->ui->workSpacewidget->setStyleSheet(tmpstr);
+
+
+    pal_back.setBrush(QPalette::Background,QBrush(PixmapBackGroudMimic));
+    frame->setAutoFillBackground(true);
+    frame->setPalette(pal_back);
+
+
+
+
+
+
+#if 0
+    float fixedwidth;
+    float fixedheight;
+    //以横向x满屏缩放，若y有超出范围，则对y满屏缩放。
+    if(bmpHeight >= (float)bmpWidth*image->height()/image->width())
+    {
+        fixedwidth = bmpWidth;
+        fixedheight = (float)bmpWidth*image->height()/image->width();
+    }
+    else
+    {
+        fixedheight = bmpHeight;
+        fixedwidth = (float)bmpHeight*image->width()/image->height();
+    }
+
+    backPic->setFixedSize(fixedwidth,fixedheight);
+
+    backPic->setPixmap(QPixmap::fromImage(*image).scaled(image->width(),image->height()).scaled(fixedwidth,fixedheight,Qt::KeepAspectRatio,Qt::SmoothTransformation));
+#endif
+}
+void mainwirieframwidget::loadSwitchs(QList<KeyviaMainWireSwitchDataClass *> *switchlist)
+{
+    int length = switchlist->length();
+    for(int i = 0 ; i < length ; i ++)
+    {
+        KeyviaMainWireSwitchDataClass *keyviaswitch = switchlist->at(i);
+        loadSwitch(keyviaswitch ,i);
+    }
+}
+void mainwirieframwidget::loadAis(QList<KeyviaMainWireAIDataClass *> *ailist)
+{
+    int length = ailist->length();
+    for(int i = 0 ; i < length ; i ++)
+    {
+        KeyviaMainWireAIDataClass *ai = ailist->at(i);
+        loadAi(ai ,i);
+    }
+}
+void mainwirieframwidget::loadSwitch(KeyviaMainWireSwitchDataClass *keyviaSwitch,int i)
+{
+    pBtnSwitch[i]->setVisible(true);
+    pBtnSwitchList.append(pBtnSwitch[i]);
+
+
+    QString image;
+    image = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".0.0.png";
+    QPixmap pixmap(image);
+
+    QSize sizeBtn(pixmap.size().width()/**fScaleX*/ ,pixmap.size().height()/**fScaleY*/);
+
+    QString strImageState0_0 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".0.0.png";
+    QString strImageState0_1 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".0.1.png";
+    QString strImageState1_0 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".1.0.png";
+    QString strImageState1_1 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".1.1.png";
+    QString strImageState2_0 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".2.0.png";
+    QString strImageState2_1 = sMimicPath + "/" + QString::number(keyviaSwitch->iBitmapType)+".2.1.png";
+
+    QPixmap pixmapState0_0;
+    QPixmap pixmapState0_1;
+    QPixmap pixmapState1_0;
+    QPixmap pixmapState1_1;
+    QPixmap pixmapState2_0;
+    QPixmap pixmapState2_1;
+
+    QImage qImageState0_0;
+    QImage qImageState0_1;
+    QImage qImageState1_0;
+    QImage qImageState1_1;
+    QImage qImageState2_0;
+    QImage qImageState2_1;
+
+    if(qImageState0_0.load(strImageState0_0))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState0_0=QPixmap::fromImage(qImageState0_0.rgbSwapped());
+#else
+        pixmapState0_0.fromImage(qImageState0_0);
+#endif
+    }
+
+    if(qImageState0_1.load(strImageState0_1))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState0_1=QPixmap::fromImage(qImageState0_1.rgbSwapped());
+#else
+        pixmapState0_1.fromImage(qImageState0_1);
+#endif
+    }
+
+    if(qImageState1_0.load(strImageState1_0))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState1_0=QPixmap::fromImage(qImageState1_0.rgbSwapped());
+#else
+        pixmapState1_0.fromImage(qImageState1_0);
+#endif
+    }
+    if(qImageState1_1.load(strImageState1_1))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState1_1=QPixmap::fromImage(qImageState1_1.rgbSwapped());
+#else
+        pixmapState1_1.fromImage(qImageState1_1);
+#endif
+    }
+    if(qImageState2_0.load(strImageState2_0))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState2_0=QPixmap::fromImage(qImageState2_0.rgbSwapped());
+#else
+        pixmapState2_0.fromImage(qImageState2_0);
+#endif
+    }
+    if(qImageState2_1.load(strImageState2_1))
+    {
+        qDebug() << "loading";
+
+#ifdef KF_BGR_COLOR
+        //QImage bgr = pImageClose.rgbSwapped();
+        pixmapState2_1=QPixmap::fromImage(qImageState2_1.rgbSwapped());
+#else
+        pixmapState2_1.fromImage(qImageState2_1);
+#endif
+    }
+
+
+    KeyviaSwitchsIcons[i].qIcon_state0.addPixmap(pixmapState0_0,QIcon::Normal);
+    KeyviaSwitchsIcons[i].qIcon_state0.addPixmap(pixmapState0_1,QIcon::Active);
+    KeyviaSwitchsIcons[i].qIcon_state1.addPixmap(pixmapState1_0,QIcon::Normal);
+    KeyviaSwitchsIcons[i].qIcon_state1.addPixmap(pixmapState1_1,QIcon::Active);
+    KeyviaSwitchsIcons[i].qIcon_state2.addPixmap(pixmapState2_0,QIcon::Normal);
+    KeyviaSwitchsIcons[i].qIcon_state2.addPixmap(pixmapState2_1,QIcon::Active);
+
+
+
+
+    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state2);
+    KeyviaSwitchsIcons[i].iCurrentState = 2;
+    pBtnSwitch[i]->setHidden(true);
+    connect(pBtnSwitch[i],SIGNAL(clicked(bool)),this,SLOT(pBtnSwitchClicked()));
+    if ( 3 == keyviaSwitch->iBitmapType)
+    {
+        pBtnSwitch[i]->setFocusPolicy(Qt::NoFocus);
+        pBtnSwitch[i]->setCheckable(false);
+        disconnect(pBtnSwitch[i],SIGNAL(clicked(bool)),this,SLOT(pBtnSwitchClicked()));
+    }
+
+
+    QPoint pos = QPoint(((float)keyviaSwitch->x*fScaleX) ,
+                        ((float)keyviaSwitch->y*fScaleY)  );
+
+    pBtnSwitch[i]->setGeometry(pos.x(), pos.y(), pBtnSwitch[i]->width(), pBtnSwitch[i]->height());
+
+
+    //    setButtonBackImage(pBtnSwitch[i],image);
+
+    //    QPoint pos = QPoint(((float)keyviaSwitch->x*fScaleX) ,
+    //                        ((float)keyviaSwitch->y*fScaleY)  );
+
+    //    pBtnSwitch[i]->setGeometry(pos.x(), pos.y(), pBtnSwitch[i]->width(), pBtnSwitch[i]->height());
+    //    //pBtnSwitch[i]->setGeometry(0, 0, pBtnSwitch[i]->width(), pBtnSwitch[i]->height());
+
+    pBtnKeyviaSwitchIconList.append(KeyviaSwitchsIcons[i]);
+
+}
+void mainwirieframwidget::loadAi(KeyviaMainWireAIDataClass *ai, int i)
+{
+
+    pLabelAI[i]->setVisible(true);
+
+
+    pLabelAIList.append(pLabelAI[i]);
+    QPoint pos = QPoint(((float)ai->x*fScaleX) ,
+                        ((float)ai->y*fScaleY)  );
+
+
+    pLabelAI[i]->setGeometry(pos.x(), pos.y(), 150, 30);
+
+    pLabelAI[i]->setHidden(true);
+
+    QString strSymbol = moduleobject->KF130_RMList.at(ai->iAIId).strSymbol;
+    QString strUnit = moduleobject->KF130_RMList.at(ai->iAIId).strUnit;
+    QString text= strSymbol + QString(" = %1 ").arg(i+1) + strUnit;
+    pLabelAI[i]->setText(text);
+    //pBtnSwitch[i]->setGeometry(0, 0, pBtnSwitch[i]->width(), pBtnSwitch[i]->height());
+
+}
+void mainwirieframwidget::showMimicFile(QString mimicName)      //显示主接线图
+{
+    sMimicName = mimicName;
+    sMimicPath = QDir::currentPath()+(QString)CONFIG_MIMIC_PATH +sMimicName;
+    readxmlcfg(mainWireData,&sMimicName);
+    showScreen(mainWireData);
+    refreshLocalRemote();
+}
+void mainwirieframwidget::setButtonBackImage(QPushButton *button,QString image,int sizeW, int sizeH)
+{
+    //163,163为原始分辨率，这里稍做了调整。
+    QPixmap pixmap(image);
+    QPixmap fitpixmap=pixmap.scaled(163,163).scaled(sizeW, sizeH, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    button->setIcon(QIcon(fitpixmap));
+    button->setIconSize(QSize(sizeW,sizeH));
+    button->setFlat(true);//就是这句能够实现按钮透明，用png图片时很有用
+    button->setStyleSheet("border: 0px");//消除边框，取消点击效果
+
+
+}
+void mainwirieframwidget::setButtonBackImage(QPushButton *button,QString image)
+{
+
+    QPixmap pixmap(image);
+
+    button->setIcon(QIcon(pixmap));
+    button->setIconSize(QSize(pixmap.width()*fScaleX,pixmap.height()*fScaleY));
+    button->resize(QSize(pixmap.width()*fScaleX,pixmap.height()*fScaleY));
+    button->setFlat(true);//就是这句能够实现按钮透明，用png图片时很有用
+    button->setStyleSheet("border: 0px");//消除边框，取消点击效果
+}
+void mainwirieframwidget::setButtonIcon(QPushButton *button,QIcon icon)
+
+{
+
+
+    button->setIcon(icon);
+    QSize l(100,100);
+    QSize k = icon.actualSize(l);
+    //    button->setIconSize(QSize(icon*fScaleX,pixmap.height()*fScaleY));
+    //    button->resize(QSize(pixmap.width()*fScaleX,pixmap.height()*fScaleY));
+    button->setIconSize(QSize(k.width()*fScaleX,k.height()*fScaleY));
+    button->resize(QSize(k.width()*fScaleX,k.height()*fScaleY));
+    button->setFlat(true);//就是这句能够实现按钮透明，用png图片时很有用
+    button->setStyleSheet("border: 0px");//消除边框，取消点击效果
+}
+void mainwirieframwidget::timeDone()
+{
+    getMeasurement();
+    getDI();
+    getActiveGroup();
+    //getHardWareInfo();
+}
+void mainwirieframwidget::timeDone_Device()
+{
+    getHardWareInfo();
+}
+void mainwirieframwidget::getMeasurement()
+{
+    TRXMessage message;
+    message.type = 0;
+    message.id = ID_GETAI;
+
+    message.data[0] = LOBYTE(0);
+    message.data[1] = HIBYTE(0);
+    message.data[2] = LOBYTE(wMeasurementCount);
+    message.data[3] = HIBYTE(wMeasurementCount);
+    emit sendMeasurementMessage(message);
+}
+void mainwirieframwidget::getDI()
+{
+    TRXMessage message;
+    message.type = 0;
+    message.id = ID_GETBI;
+
+    message.data[0] = 0;
+    message.data[1] = 0;
+    message.data[2] = LOBYTE(wDICount);
+    message.data[3] = HIBYTE(wDICount);
+    emit sendDIMessage(message);
+}
+void mainwirieframwidget::getActiveGroup()
+{
+    TRXMessage message;
+    message.type = 0;
+    message.id = ID_GETSETAREA;
+    emit sendGetaActiveAreaMessage(message);
+}
+void mainwirieframwidget::getHardWareInfo()
+{
+    //qDebug() << "wanted states";
+    TRXMessage message;
+    message.type = 0;
+    message.id = ID_GETHARDWAREINFO;
+
+    emit sendGetHardWareInfoMessage(message);
+}
+void mainwirieframwidget::writeMainWireBO(WORD   wBoId)
+{
+    TRXMessage message;
+    message.type = 0;
+    message.id = ID_MAINWIREINGBO;
+
+    message.data[0] = 1;
+    message.data[1] = LOBYTE((WORD)wBoId);
+    message.data[2] = HIBYTE((WORD)wBoId);
+
+    //WORD wTime = BOTable->item(i,2)->text().toUShort();
+    WORD wTime = 500;
+    message.data[3] = LOBYTE(wTime);
+    message.data[4] = HIBYTE(wTime);
+
+    emit sendMainWireBOMessage(message);
+}
+void mainwirieframwidget::receiveMessage(TRXMessage message)
+{
+
+    if(message.id == ID_GETAI)
+    {
+        QByteArray data = message.data;
+        WORD wStart = MAKEWORD(data[13], data[14]);
+        WORD wCount = MAKEWORD(data[15], data[16]);
+
+        if ((wStart != 0)|| (wCount != wMeasurementCount) || (0x20 == (data[10]&0x20)))
+        {
+            return;
+        }
+
+        long lRMValue;
+        double dRMValue;
+        QString strRMValue;
+        WORD    wDec;
+        int     aiId  =0;
+        if(ailist == NULL )
+            return;
+        int length = ailist->length();
+
+        for(int i = 0 ; i < length ; i ++)
+        {
+
+            if(pLabelAI[i]->isHidden())
+                pLabelAI[i]->setHidden(false);
+            aiId = ailist->at(i)->iAIId;
+            //qDebug() << "aiId" <<QString::number(aiId);
+            wDec = moduleobject->KF130_RMList.at(aiId).wDec;
+            memcpy(&lRMValue, data.data()+ 5 *aiId + 17, 4);
+
+            dRMValue = (float)lRMValue;
+            for (int j = 0; j < wDec; j++)
+            {
+                dRMValue = dRMValue/10;
+            }
+
+            switch(wDec)
+            {
+            case 0:
+                strRMValue =  QString::number(dRMValue, 'f', 0);
+                break;
+            case 1:
+                strRMValue =  QString::number(dRMValue, 'f', 1);
+                break;
+            case 2:
+                strRMValue =  QString::number(dRMValue, 'f', 2);
+                break;
+            case 3:
+                strRMValue =  QString::number(dRMValue, 'f', 3);
+                break;
+            case 4:
+                strRMValue =  QString::number(dRMValue, 'f', 4);
+                break;
+            default:
+                strRMValue =  QString::number(dRMValue, 'f', 5);
+                break;
+            }
+            QString strSymbol = moduleobject->KF130_RMList.at(aiId).strSymbol;
+            QString strUnit = moduleobject->KF130_RMList.at(aiId).strUnit;
+            QString text= strSymbol + QString(" = ")+ strRMValue+ strUnit;
+            pLabelAI[i]->setText(text);
+
+        }
+
+    }
+    if(message.id == ID_GETBI)
+    {
+#if 1
+        QByteArray data = message.data;
+        WORD wStart = MAKEWORD(data[13], data[14]);
+        WORD wCount = MAKEWORD(data[15], data[16]);
+        if ((wStart != 0)|| (wCount != wDICount) || (0x20 == (data[10]&0x20)))
+        {
+            return;
+        }
+
+
+        BYTE  bValueOn;
+        BYTE  bValueOff;
+        bool  bNegative = false;
+        if(switchlist == NULL )
+            return;
+
+        int length = switchlist->length();
+        for(int i = 0 ; i < length ; i ++)
+        {
+            if(pBtnSwitch[i]->isHidden())
+                pBtnSwitch[i]->setHidden(false);
+            KeyviaMainWireSwitchDataClass *keyviaswitch = switchlist->at(i);
+            if(0 == keyviaswitch->iNegative)
+                bNegative = false;
+            else
+                bNegative = true;
+
+            //qDebug() << "keyviaswitch->iBIOnId" << QString::number(keyviaswitch->iBIOnId);
+            //qDebug() << "keyviaswitch->iBIOffId" << QString::number(keyviaswitch->iBIOffId);
+            if( 0 == keyviaswitch->iBIType)
+            {
+                setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state0); //green
+                KeyviaSwitchsIcons[i].iCurrentState = 0;
+            }
+            else if( 1 == keyviaswitch->iBIType)
+            {
+                bValueOn = data[keyviaswitch->iBIOnId+17];
+
+                //状态
+                if(0x01 == ((bValueOn>>7)&0x01))
+                {
+                    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state1); //red
+                    KeyviaSwitchsIcons[i].iCurrentState = 1;
+                }
+                else
+                {
+                    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state0); //green
+                    KeyviaSwitchsIcons[i].iCurrentState = 0;
+                }
+
+            }
+            else if( 2 == keyviaswitch->iBIType)
+            {
+                bValueOn = data[keyviaswitch->iBIOnId+17];
+                bValueOff = data[keyviaswitch->iBIOffId+17];
+                //qDebug() << "bValueOn" << QString::number(bValueOn);
+                //qDebug() << "bValueOff" << QString::number(bValueOff);
+                //状态
+                if((0x01 == ((bValueOn>>7)&0x01) ) && (0x00 == ((bValueOff>>7)&0x01) ))
+                {
+                    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state1); //red
+                    KeyviaSwitchsIcons[i].iCurrentState = 1;
+                    //qDebug() << "KeyviaSwitchsIcons[i].iCurrentState = 1";
+                    //qDebug() << "KeyviaSwitchsIcons[i].iCurrentState" << QString::number(KeyviaSwitchsIcons[i].iCurrentState);
+                }
+                else if((0x0 == ((bValueOn>>7)&0x01) ) && (0x01 == ((bValueOff>>7)&0x01) ))
+                {
+                    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state0); //green
+                    KeyviaSwitchsIcons[i].iCurrentState = 0;
+                    //qDebug() << "KeyviaSwitchsIcons[i].iCurrentState = 0";
+                }
+                else
+                {
+
+                    setButtonIcon(pBtnSwitch[i],KeyviaSwitchsIcons[i].qIcon_state2); //yellow
+                    KeyviaSwitchsIcons[i].iCurrentState = 2;
+                    //qDebug() << "KeyviaSwitchsIcons[i].iCurrentState = 2";
+                }
+
+            }
+
+        }
+#endif
+    }
+    if(message.id == ID_GETSETAREA)
+    {
+        QByteArray data = message.data;
+
+        if (0x20 == (data[10]&0x20))
+        {
+            //ui->label->setText(tr("Read group failed."));
+            return;
+        }
+
+        wActiveArea = MAKEWORD(data[13], data[14]) +1;
+
+#if LANNOW
+        pActiveGrout->setText(tr("Activate group :")+QString::number(wActiveArea));
+#else
+        pActiveGrout->setText(tr("当前定值组 :")+QString::number(wActiveArea));
+#endif
+    }
+    if(message.id == ID_GETHARDWAREINFO)
+    {
+        QByteArray data = message.data;
+        //串口端口配置
+        if (0x20 == (data[10]&0x20))
+        {
+            return;
+        }
+        WORD tmpWord = 0;
+        float tmpFloatWord = 0;
+
+        tmpWord = MAKEWORD(data[13],data[14]);
+        if(0xffff == tmpWord)
+            tmpFloatWord = -1;
+        else
+            tmpFloatWord = ((float)tmpWord) * 0.01;
+
+        //pTemputerl->setText(tr("Temperature: ")+QString::number(tmpFloatWord) +"°C");
+#if LANNOW
+        pTemputerl->setText(tr("Temperature: ")+QString::number(tmpFloatWord) +"°C");
+#else
+        pTemputerl->setText(tr("温度: ")+QString::number(tmpFloatWord) +"°C");
+#endif
+    }
+
+
+
+}
+void mainwirieframwidget::pBtnSwitchClicked()
+{
+    QPushButton * switchbutton;
+    int i = 0;
+    foreach(switchbutton,pBtnSwitchList)
+    {
+        if(( QPushButton * )sender() == switchbutton)
+            break;
+        i++;
+    }
+    //qDebug() << "KeyviaSwitchsIcons[i].iCurrentState" << QString::number(KeyviaSwitchsIcons[i].iCurrentState);
+
+    int currentState = KeyviaSwitchsIcons[i].iCurrentState;
+    //qDebug() << "currentState <<<<<<<<<<<<<<<<<<<<<<" << QString::number(currentState);
+    ((KeyviaFrameBase*)this->parentWidget())->disableReturnKey();
+
+    if(1 == iLocal_Remote )
+    {
+        QMessageBox::information(this,NULL,tr("Cannot control in Remote state."),QMessageBox::Ok);
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        return;
+    }
+
+    if(QMessageBox::Ok != QMessageBox::question(this,NULL,tr("Change I/O now?"),QMessageBox::Ok , QMessageBox::Cancel) )
+    {
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        //qDebug() << "rejected";
+        return;
+    }
+    ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+    if(currentState == 2) //yellow
+    {
+        //warning:
+//#if LANNOW
+//        showInfo(tr("Can not set the Break"));
+//#else
+//        showInfo(tr("不能设置"));
+//#endif
+
+        writeMainWireBO(switchlist->at(i)->iBOOpenId);
+#if LANNOW
+        showInfo(tr("Set the Break:OPEN"));
+#else
+        showInfo(tr("设置为分闸"));
+#endif
+
+    }
+    else if(currentState == 1) //red
+    {   //当前合闸.控制发送分闸
+        if(65535 == switchlist->at(i)->iBOOpenId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOOpenId);
+#if LANNOW
+        showInfo(tr("Set the Break:OPEN"));
+#else
+        showInfo(tr("设置为分闸"));
+#endif
+
+    }
+    else if(currentState == 0) //green
+    {   //当前分闸,控制发送合闸
+        if(65535 == switchlist->at(i)->iBOCloseId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOCloseId);
+#if LANNOW
+        showInfo(tr("Set the Break:CLOSE"));
+#else
+        showInfo(tr("设置为合闸"));
+#endif
+
+    }
+}
+void mainwirieframwidget::KeyIClicked()
+{
+    QPushButton * switchbutton;
+    int i = 0;
+    foreach(switchbutton,pBtnSwitchList)
+    {
+
+        if(( QPushButton * )(this->focusWidget() ) == switchbutton)
+            break;
+        i++;
+    }
+    if(pBtnSwitchList.length() == i)
+        return;
+    ((KeyviaFrameBase*)this->parentWidget())->disableReturnKey();
+
+    if(1 == iLocal_Remote )
+    {
+        QMessageBox::information(this,NULL,tr("Cannot control in Remote state."),QMessageBox::Ok);
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        return;
+    }
+
+    if(QMessageBox::Ok != QMessageBox::question(this,NULL,tr("Change I/O now?"),QMessageBox::Ok , QMessageBox::Cancel) )
+    {
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        //qDebug() << "rejected";
+        return;
+    }
+    ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+    int currentState = KeyviaSwitchsIcons[i].iCurrentState;
+    if(currentState == 2) //yellow
+    {
+//        //warning:
+//#if LANNOW
+//        showInfo(tr("Can not set the Break"));
+//#else
+//        showInfo(tr("不能设置"));
+//#endif
+        //控制发送合闸
+        if(65535 == switchlist->at(i)->iBOCloseId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOCloseId);
+#if LANNOW
+        showInfo(tr("Set the Break:CLOSE"));
+#else
+        showInfo(tr("设置为合闸"));
+#endif
+    }
+    else
+    {
+        //控制发送合闸
+        if(65535 == switchlist->at(i)->iBOCloseId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOCloseId);
+#if LANNOW
+        showInfo(tr("Set the Break:CLOSE"));
+#else
+        showInfo(tr("设置为合闸"));
+#endif
+
+    }
+}
+void mainwirieframwidget::KeyOClicked()
+{
+    QPushButton * switchbutton;
+    int i = 0;
+    foreach(switchbutton,pBtnSwitchList)
+    {
+
+        if(( QPushButton * )(this->focusWidget())  == switchbutton)
+            break;
+        i++;
+    }
+    if(pBtnSwitchList.length() == i)
+        return;
+    ((KeyviaFrameBase*)this->parentWidget())->disableReturnKey();
+
+    if(1 == iLocal_Remote )
+    {
+        QMessageBox::information(this,NULL,tr("Cannot control in Remote state."),QMessageBox::Ok);
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        return;
+    }
+
+    if(QMessageBox::Ok != QMessageBox::question(this,NULL,tr("Change I/O now?"),QMessageBox::Ok , QMessageBox::Cancel) )
+    {
+        ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+        //qDebug() << "rejected";
+        return;
+    }
+    ((KeyviaFrameBase*)this->parentWidget())->enableReturnKey();
+    int currentState = KeyviaSwitchsIcons[i].iCurrentState;
+    if(currentState == 2) //yellow
+    {
+//        //warning:
+//#if LANNOW
+//        showInfo(tr("Can not set the Break"));
+//#else
+//        showInfo(tr("不能设置"));
+//#endif
+        if(65535 == switchlist->at(i)->iBOOpenId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOOpenId);
+#if LANNOW
+        showInfo(tr("Set the Break:OPEN"));
+#else
+        showInfo(tr("设置为分闸"));
+#endif
+
+    }
+    else
+    {   //控制发送分闸
+        if(65535 == switchlist->at(i)->iBOOpenId)
+        {
+#if LANNOW
+        showInfo(tr("Can not set the Break"));
+#else
+        showInfo(tr("不能设置"));
+#endif
+            return;
+        }
+        writeMainWireBO(switchlist->at(i)->iBOOpenId);
+#if LANNOW
+        showInfo(tr("Set the Break:OPEN"));
+#else
+        showInfo(tr("设置为分闸"));
+#endif
+    }
+}
+void mainwirieframwidget::receiveKeyEvent(input_event *ev)
+{
+    //    switch (ev->value)
+    //    {
+    //    case 0://release
+    //        tempPa = &paWhite;
+    //        break;
+    //    case 1://press
+    //        tempPa = &paRed;
+    //        break;
+    //    case 2://hold
+    //        tempPa = &paBlue;
+    //        break;
+    //    default:
+    //        return;
+    //    }
+    //捕获释放态
+    if(ev->value != 0) return ;
+    switch(ev->code)
+    {
+    case KEY_F1:
+
+        break;
+    case KEY_F2:
+
+        break;
+    case KEY_F3:
+
+        break;
+    case KEY_F4:
+
+        break;
+    case KEY_STOP:
+        KeyIClicked();
+        qDebug() << "I";
+        break;
+    case KEY_OPEN:
+        KeyOClicked();
+        qDebug() << "O";
+
+        break;
+
+
+
+    case KEY_CHANNELUP:
+
+        break;
+    case KEY_CHANNELDOWN:
+
+        break;
+
+
+    case KEY_LEFT:
+
+        break;
+    case KEY_RIGHT:
+
+        break;
+    case KEY_UP:
+
+        break;
+    case KEY_DOWN:
+
+        break;
+    case KEY_ENTER:
+        break;
+
+    case KEY_FRAMEBACK:
+
+        break;
+    case KEY_TAB:
+
+        break;
+    default:
+        return;
+    }
+}
+void mainwirieframwidget::showInfo(QString info)
+{
+    this->pInfo->setText(info);
+    QTimer::singleShot(1000,this,SLOT(showNoInfo()));
+
+}
+void mainwirieframwidget::showNoInfo()
+{
+    //this->pInfo->setVisible(false);
+    this->pInfo->setText("");
+}
+void mainwirieframwidget::setSwitchLocalRemoteState(int state)
+{
+    QPalette pal_green(this->palette());
+    QPalette pal_gray(this->palette());
+    pal_green.setBrush(QPalette::Background,QBrush(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteGreen));
+    pal_gray.setBrush(QPalette::Background,QBrush(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteGray));
+
+    switch (state)
+    {
+    case 0:
+        pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteL);
+        pLightLocal->setPalette(pal_green);
+        pLightRemote->setPalette(pal_gray);
+        pCurrentLocalRemote->setText( tr("Local"));
+        pBtnLocal_Remote->setEnabled(true);
+
+        break;
+    case 1:
+        pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteR);
+        pLightLocal->setPalette(pal_gray);
+        pLightRemote->setPalette(pal_green);
+        pCurrentLocalRemote->setText( tr("Remote"));
+        pBtnLocal_Remote->setEnabled(true);
+        break;
+    case 2:
+        pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteL);
+        pBtnLocal_Remote->setEnabled(false);
+        break;
+    case 3:
+        pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteR);
+        pBtnLocal_Remote->setEnabled(false);
+        break;
+    case 4:
+
+        pLightLocal->setPalette(pal_gray);
+        pLightRemote->setPalette(pal_gray);
+        pCurrentLocalRemote->setText( tr(""));
+        pBtnLocal_Remote->setIcon(((MainWindow *)(pKeyviaMainWindow))->PixmapLocalRemoteR);
+        pBtnLocal_Remote->setEnabled(false);
+        break;
+    default:
+        pBtnLocal_Remote->setEnabled(false);
+    }
+}
+void mainwirieframwidget::OnPbtnSwitchLocalRemoteClicked()
+{
+    if(iSwitchLocalRemoteState == 0)
+    {
+        setSwitchLocalRemoteState(1);
+        iSwitchLocalRemoteState = 1;
+    }
+    else if(iSwitchLocalRemoteState == 1)
+    {
+        setSwitchLocalRemoteState(0);
+        iSwitchLocalRemoteState = 0;
+    }
+}
+void mainwirieframwidget::refreshLocalRemote()
+{
+    if(true == bHaveGetLocalRemote)
+    {
+        if(0 == iLocal_Remote)
+        {
+            setSwitchLocalRemoteState(0);
+        }
+        else if(1 == iLocal_Remote)
+        {
+            setSwitchLocalRemoteState(1);
+        }
+        else
+        {
+            setSwitchLocalRemoteState(4);
+        }
+    }
+    else
+    {
+        setSwitchLocalRemoteState(4);
+    }
+
+}
